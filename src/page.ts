@@ -137,7 +137,7 @@ function renderTable() {
     h+='</tr>'
   }
   document.getElementById('tb').innerHTML=h
-  document.getElementById('tw').style.display=h?'':'none'
+  document.getElementById('tw').style.display=h?'block':'none'
   document.getElementById('mt').style.display=h?'none':''
 }
 
