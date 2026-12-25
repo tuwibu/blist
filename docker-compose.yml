@@ -10,6 +10,8 @@ services:
     pull_policy: always
     ports:
       - "8787:8787"
+    volumes:
+      - binlist-data:/app/data
     environment:
       PORT: "8787"
       PROXY_URL: ${PROXY_URL:?set PROXY_URL in a .env file next to this compose}
@@ -19,3 +21,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 5s
+
+volumes:
+  binlist-data:

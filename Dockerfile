@@ -3,10 +3,15 @@ FROM node:22-alpine
 WORKDIR /app
 
 COPY package.json package-lock.json* ./
-RUN npm ci --omit=dev
+RUN npm ci
+
+COPY prisma ./prisma
+RUN npx prisma generate
 
 COPY tsconfig.json ./
 COPY src ./src
+
+RUN mkdir -p /app/data
 
 ENV NODE_ENV=production
 ENV PORT=8787

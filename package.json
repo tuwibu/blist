@@ -1,16 +1,19 @@
 {
   "name": "binlist-proxy",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "tsx src/server.ts",
+    "start": "prisma db push --skip-generate && tsx src/server.ts",
     "dev": "tsx watch src/server.ts",
+    "postinstall": "prisma generate",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@prisma/client": "^6.0.0",
     "axios": "^1.7.0",
     "https-proxy-agent": "^7.0.0",
+    "prisma": "^6.0.0",
     "tsx": "^4.19.0"
   },
   "devDependencies": {

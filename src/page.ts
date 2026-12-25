@@ -4,218 +4,277 @@ export const PAGE = String.raw`<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BIN Lookup</title>
+<title>BIN Checker</title>
 <link rel="icon" href="data:,">
 <style>
-*, ::before, ::after { box-sizing: border-box; margin: 0; }
-[hidden] { display: none !important; }
-body {
-	margin: 0 auto;
-	padding: 3em 1em;
-	max-width: 46em;
-	font: 16px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-	color: #24292e;
-	background: #fff;
-	-webkit-font-smoothing: antialiased;
-}
-a { color: #0366d6; text-decoration: none; }
-a:hover { text-decoration: underline; }
-
-.input-row {
-	display: grid;
-	grid-template-columns: 400px 100px;
-	gap: 15px;
-	justify-content: center;
-	margin: 50px auto 20px;
-}
-.iin {
-	width: 100%;
-	padding: 0.3em 0.5em;
-	font: 1.6em 'Courier New', monospace;
-	text-align: center;
-	color: inherit;
-	background: #fff;
-	border: 0;
-	border-bottom: 1px solid #ccc;
-	border-radius: 0;
-	outline: none;
-	appearance: none;
-	transition: border-color 0.2s;
-}
-.iin:focus { border-color: #0078ff; }
-.submit {
-	padding: 10px 20px;
-	font: inherit;
-	font-size: 14px;
-	font-weight: 500;
-	color: #fff;
-	background: #0078ff;
-	border: 0;
-	cursor: pointer;
-}
-.submit:hover { background: #6b76ff; }
-.submit:focus-visible { outline: 2px solid #24292e; outline-offset: 2px; }
-.status { min-height: 1.5em; font-size: 0.85em; text-align: center; color: #666; }
-.status.error { color: #c62828; }
-
-.result, .result ul { list-style: none; padding: 0; }
-.result { margin-top: 3em; columns: auto 9em; column-gap: 5em; }
-.result > li { padding: 0.75em 0; break-inside: avoid; }
-.result h2, .result h3 {
-	font-weight: 300;
-	line-height: 1.15;
-	text-transform: uppercase;
-	color: #666;
-}
-.result h2 { font-size: 0.75em; }
-.result h3 { font-size: 0.6em; }
-.result p { margin-top: 0.1em; overflow-wrap: anywhere; }
-.result .small { font-size: 0.75em; }
-.number ul { display: flex; gap: 2em; padding-top: 0.5em; }
-.scheme p { text-transform: capitalize; }
-.choice span { font-weight: 300; color: #bbb; }
-.choice span.selected { font-weight: inherit; color: inherit; }
-
-@media (max-width: 600px) {
-	.input-row { grid-template-columns: 100%; }
-}
+*,::before,::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0d1117;color:#e6edf3;min-height:100vh}
+.w{max-width:1400px;margin:0 auto;padding:24px 16px}
+h1{font-size:20px;font-weight:600;margin-bottom:16px;color:#f0f6fc}
+h1 b{color:#58a6ff;font-weight:700}
+textarea{width:100%;height:150px;padding:10px 12px;font:13px/1.6 Consolas,Monaco,'Courier New',monospace;color:#e6edf3;background:#0d1117;border:1px solid #30363d;border-radius:6px;resize:vertical;outline:none}
+textarea:focus{border-color:#58a6ff;box-shadow:0 0 0 3px rgba(88,166,255,.15)}
+textarea::placeholder{color:#484f58}
+.bar{display:flex;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap}
+.btn{padding:6px 16px;font-size:13px;font-weight:500;color:#fff;background:#238636;border:1px solid rgba(240,246,252,.1);border-radius:6px;cursor:pointer;line-height:20px;font-family:inherit}
+.btn:hover{background:#2ea043}
+.btn:disabled{opacity:.5;cursor:default}
+.bd{background:#21262d;border-color:#30363d;color:#c9d1d9}
+.bd:hover{background:#30363d;border-color:#8b949e}
+.bx{padding:1px 8px;font-size:12px}
+.st{font-size:12px;color:#8b949e}
+.st i{font-style:normal;margin-right:12px}
+.so{color:#3fb950}.se{color:#f85149}.sc{color:#d2a8ff}
+.pg{height:2px;background:#21262d;border-radius:1px;overflow:hidden;opacity:0;transition:opacity .2s}
+.pg.on{opacity:1}
+.pg em{display:block;height:100%;width:0;background:#58a6ff;transition:width .3s;font-style:normal}
+.tw{overflow-x:auto;overflow-y:auto;max-height:calc(100vh - 280px);border:1px solid #21262d;border-radius:6px;margin-top:12px;display:none}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead{background:#161b22;position:sticky;top:0;z-index:1}
+th{padding:8px 10px;text-align:left;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#8b949e;border-bottom:1px solid #21262d;white-space:nowrap;background:#161b22}
+td{padding:5px 10px;border-bottom:1px solid #161b22;white-space:nowrap}
+tbody tr:hover{background:rgba(177,186,196,.04)}
+.ro td:first-child{border-left:2px solid #3fb950}
+.re td:first-child{border-left:2px solid #f85149}
+.rl td:first-child{border-left:2px solid #58a6ff}
+.rw td:first-child{border-left:2px solid transparent}
+.re{background:rgba(248,81,73,.04)}
+.cn{font-family:Consolas,Monaco,monospace}
+.cn b{color:#58a6ff;font-weight:600}
+.cn .m{color:#484f58}
+.bg{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:500}
+.bo{background:rgba(63,185,80,.12);color:#3fb950}
+.be{background:rgba(248,81,73,.12);color:#f85149}
+.bl{background:rgba(88,166,255,.12);color:#58a6ff}
+.bc{background:rgba(210,168,255,.12);color:#d2a8ff}
+.bw{background:rgba(139,148,158,.08);color:#8b949e}
+.sp{width:10px;height:10px;border:1.5px solid transparent;border-top-color:currentColor;border-radius:50%;animation:sp .5s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.mt{text-align:center;padding:48px 16px;color:#484f58;font-size:14px}
 </style>
 </head>
 <body>
-<form>
-	<div class="input-row">
-		<input class="iin" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="4571 7360" aria-label="BIN / IIN" autofocus>
-		<button class="submit">Lookup</button>
-	</div>
-	<p class="status" role="status"></p>
-</form>
-
-<ul class="result" hidden>
-	<li class="scheme"><h2>Scheme / network</h2><p></p></li>
-	<li class="brand"><h2>Brand</h2><p></p></li>
-	<li class="number">
-		<h2>Card number</h2>
-		<ul>
-			<li class="length"><h3>Length</h3><p></p></li>
-			<li class="luhn"><h3>LUHN</h3><p class="choice"><span data-value="true">Yes</span> <span>/</span> <span data-value="false">No</span></p></li>
-		</ul>
-	</li>
-	<li class="type"><h2>Type</h2><p class="choice"><span data-value="debit">Debit</span> <span>/</span> <span data-value="credit">Credit</span></p></li>
-	<li class="prepaid"><h2>Prepaid</h2><p class="choice"><span data-value="true">Yes</span> <span>/</span> <span data-value="false">No</span></p></li>
-	<li class="country"><h2>Country</h2><p class="name"></p><p class="geo small"></p></li>
-	<li class="bank"><h2>Bank</h2><p class="name"></p><p class="url small"><a target="_blank" rel="noopener noreferrer"></a></p><p class="phone small"></p></li>
-</ul>
-
+<div class="w">
+<h1><b>BIN</b> Checker</h1>
+<textarea id="inp" placeholder="Paste cards here, one per line&#10;&#10;card|exp|cvv  or  card|mm|yy|cvv|info&#10;&#10;4571736012345678|12/27|123&#10;5212345678901234|08|25|456|John Doe"></textarea>
+<div class="bar">
+<button class="btn" id="go">Check</button>
+<button class="btn bd" id="clr">Clear</button>
+<span class="st" id="st"></span>
+</div>
+<div class="pg" id="pg"><em id="pf"></em></div>
+<div class="tw" id="tw">
+<table>
+<thead><tr>
+<th>#</th><th>Card</th><th>Exp</th><th>CVV</th><th>Info</th>
+<th>Scheme</th><th>Type</th><th>Brand</th><th>Bank</th><th>Country</th><th>Status</th>
+</tr></thead>
+<tbody id="tb"></tbody>
+</table>
+</div>
+<div class="mt" id="mt">Paste card data above and click <b>Check</b></div>
+</div>
 <script>
-const $ = (selector) => document.querySelector(selector)
-const form = $('form')
-const field = $('.iin')
-const status = $('.status')
-const result = $('.result')
-let pending = null
+var rows=[], binRes={}, busy=false
 
-const toBin = (text) => text.replace(/\D/g, '').slice(0, 8)
-const format = (bin) => bin.replace(/(\d{4})(?=\d)/, '$1 ')
-
-function setStatus(message, isError) {
-	status.textContent = message
-	status.classList.toggle('error', Boolean(isError))
+function esc(s) {
+  if (!s) return ''
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
 }
 
-function setText(selector, value) {
-	$(selector).textContent = value ?? '?'
+function sleep(ms) { return new Promise(function(r){setTimeout(r,ms)}) }
+
+function parseLine(line) {
+  line = (line||'').trim()
+  if (!line) return null
+  var parts
+  if (line.indexOf('|') !== -1) parts = line.split('|')
+  else if (line.indexOf('\t') !== -1) parts = line.split('\t')
+  else parts = [line]
+  if (!parts.length) return null
+  var card = parts[0].replace(/\D/g,'')
+  if (card.length < 6) return null
+  var bin = card.slice(0,6), exp='', cvv='', info=''
+  if (parts.length === 2) {
+    if (/^\d{3,4}$/.test(parts[1].trim())) cvv = parts[1].trim()
+    else exp = parts[1].trim()
+  } else if (parts.length === 3) {
+    exp = parts[1].trim(); cvv = parts[2].trim()
+  } else if (parts.length >= 4) {
+    var p1=parts[1].trim(), p2=parts[2].trim(), p3=parts[3].trim()
+    if (/^\d{1,2}$/.test(p1) && /^\d{2,4}$/.test(p2) && /^\d{3,4}$/.test(p3)) {
+      exp = p1+'/'+p2; cvv = p3
+      info = parts.slice(4).map(function(x){return x.trim()}).join(' ')
+    } else {
+      exp = p1; cvv = p2
+      info = parts.slice(3).map(function(x){return x.trim()}).join(' ')
+    }
+  }
+  return {card:card, bin:bin, exp:exp, cvv:cvv, info:info}
 }
 
-function setOptional(selector, value) {
-	const el = $(selector)
-	el.hidden = value == null || value === ''
-	el.textContent = value ?? ''
+function bdg(s, err, bin) {
+  if (s==='w') return '<span class="bg bw">Waiting</span>'
+  if (s==='l') return '<span class="bg bl"><span class="sp"></span> Loading</span>'
+  if (s==='o') return '<span class="bg bo">OK</span>'
+  if (s==='c') return '<span class="bg bc">Cached</span>'
+  if (s==='e') return '<span class="bg be">'+esc(err||'Error')+'</span> <button class="btn bd bx" onclick="retryBin(\''+bin+'\')">Retry</button>'
+  return ''
 }
 
-function setChoice(selector, value) {
-	for (const option of document.querySelectorAll(selector + ' [data-value]')) {
-		option.classList.toggle('selected', option.dataset.value === String(value))
-	}
+function renderTable() {
+  var h=''
+  for (var i=0; i<rows.length; i++) {
+    var r=rows[i]
+    h+='<tr id="r'+i+'" class="rw">'
+    h+='<td>'+(i+1)+'</td>'
+    h+='<td class="cn"><b>'+esc(r.card.slice(0,6))+'</b><span class="m">'+esc(r.card.slice(6))+'</span></td>'
+    h+='<td>'+esc(r.exp)+'</td>'
+    h+='<td>'+esc(r.cvv)+'</td>'
+    h+='<td>'+esc(r.info)+'</td>'
+    h+='<td class="cs">-</td><td class="ct">-</td><td class="cb">-</td><td class="ck">-</td><td class="cc">-</td>'
+    h+='<td class="cx">'+bdg('w')+'</td>'
+    h+='</tr>'
+  }
+  document.getElementById('tb').innerHTML=h
+  document.getElementById('tw').style.display=h?'':'none'
+  document.getElementById('mt').style.display=h?'none':''
 }
 
-function setBankUrl(url) {
-	let href = null
-	try {
-		href = url ? new URL('https://' + url.replace(/^https?:\/\//i, '')).href : null
-	} catch {}
-	$('.bank .url').hidden = !href
-	if (href) {
-		$('.bank a').href = href
-		$('.bank a').textContent = url
-	}
+function updateRow(idx, data, st, err) {
+  var tr=document.getElementById('r'+idx)
+  if (!tr) return
+  tr.className = st==='e'?'re': st==='l'?'rl': st==='w'?'rw': 'ro'
+  var td=tr.querySelectorAll('td')
+  if (data) {
+    var bk=data.bank||{}, co=data.country||{}
+    td[5].textContent = data.scheme||'-'
+    td[6].textContent = data.type||'-'
+    td[7].textContent = data.brand||'-'
+    td[8].textContent = bk.name||'-'
+    td[9].textContent = co.name ? (co.emoji?co.emoji+' ':'')+co.name : '-'
+  }
+  td[10].innerHTML = bdg(st, err, rows[idx].bin)
 }
 
-function render(card) {
-	const number = card.number ?? {}
-	const country = card.country ?? {}
-	const bank = card.bank ?? {}
-
-	setText('.scheme p', card.scheme)
-	setText('.brand p', card.brand)
-	setChoice('.type', card.type)
-	setChoice('.prepaid', card.prepaid)
-
-	$('.length').hidden = number.length == null
-	$('.luhn').hidden = number.luhn == null
-	$('.number').hidden = number.length == null && number.luhn == null
-	setText('.length p', number.length)
-	setChoice('.luhn', number.luhn)
-
-	setText('.country .name', country.name && [country.emoji, country.name].filter(Boolean).join(' '))
-	setOptional('.country .geo', country.latitude == null || country.longitude == null
-		? null
-		: '(latitude: ' + country.latitude + ', longitude: ' + country.longitude + ')')
-
-	setText('.bank .name', bank.name && [bank.name, bank.city].filter(Boolean).join(', '))
-	setBankUrl(bank.url)
-	setOptional('.bank .phone', bank.phone)
-
-	result.hidden = false
+function updateStats() {
+  var ok=0, fail=0, cached=0
+  for (var i=0; i<rows.length; i++) {
+    var r=binRes[rows[i].bin]
+    if (!r) continue
+    if (r.error) fail++; else if (r.cached) cached++; else ok++
+  }
+  var p=[]
+  p.push('<i>Total: '+rows.length+'</i>')
+  if (ok) p.push('<i class="so">OK: '+ok+'</i>')
+  if (cached) p.push('<i class="sc">Cached: '+cached+'</i>')
+  if (fail) p.push('<i class="se">Failed: '+fail+'</i>')
+  document.getElementById('st').innerHTML=p.join('')
 }
 
-async function lookup() {
-	pending?.abort()
-	result.hidden = true
+function showProg(on){document.getElementById('pg').classList.toggle('on',on)}
+function setProg(pct){document.getElementById('pf').style.width=pct+'%'}
 
-	const bin = toBin(field.value)
-	if (bin.length < 6) return setStatus('Enter at least 6 digits', true)
-
-	const request = (pending = new AbortController())
-	setStatus('Looking up...')
-	try {
-		const res = await fetch('/api/' + bin, { signal: request.signal })
-		const body = await res.json()
-		if (!res.ok) return setStatus(body.error, true)
-		render(body)
-		setStatus('')
-	} catch (err) {
-		if (!request.signal.aborted) setStatus('Something went wrong', true)
-	}
+async function lookupBin(bin) {
+  for (var i=0;i<rows.length;i++) {
+    if (rows[i].bin===bin) updateRow(i,null,'l',null)
+  }
+  try {
+    var res = await fetch('/api/'+bin)
+    var body = await res.json()
+    var fc = res.headers.get('X-Cache')==='HIT'
+    if (!res.ok) {
+      binRes[bin]={error: body.error||'Error '+res.status}
+      for (var i=0;i<rows.length;i++) {
+        if (rows[i].bin===bin) updateRow(i,null,'e',binRes[bin].error)
+      }
+      return
+    }
+    binRes[bin]={data:body, cached:fc}
+    var s=fc?'c':'o'
+    for (var i=0;i<rows.length;i++) {
+      if (rows[i].bin===bin) updateRow(i,body,s,null)
+    }
+  } catch(e) {
+    binRes[bin]={error:'Network error'}
+    for (var i=0;i<rows.length;i++) {
+      if (rows[i].bin===bin) updateRow(i,null,'e','Network error')
+    }
+  }
 }
 
-field.addEventListener('input', () => {
-	const digitsBeforeCaret = toBin(field.value.slice(0, field.selectionStart)).length
-	field.value = format(toBin(field.value))
-	const caret = digitsBeforeCaret + (digitsBeforeCaret > 4 ? 1 : 0)
-	field.setSelectionRange(caret, caret)
-})
+async function startCheck() {
+  if (busy) return
+  var input=document.getElementById('inp').value.trim()
+  if (!input) return
+  busy=true
+  document.getElementById('go').disabled=true
 
-field.addEventListener('paste', (event) => {
-	event.preventDefault()
-	const text = event.clipboardData.getData('text')
-	// First card-like run of digits, so labels or further lines in the clipboard are ignored.
-	field.value = format(toBin(text.match(/\d(?:[ -]?\d){5,}/)?.[0] ?? text))
-	lookup()
-})
+  rows=[]
+  var lines=input.split('\n')
+  for (var i=0;i<lines.length;i++) {
+    var p=parseLine(lines[i])
+    if (p) rows.push(p)
+  }
+  if (!rows.length) {
+    document.getElementById('st').innerHTML='<i class="se">No valid cards found</i>'
+    busy=false; document.getElementById('go').disabled=false
+    return
+  }
 
-form.addEventListener('submit', (event) => {
-	event.preventDefault()
-	lookup()
+  renderTable()
+
+  var bins=[], seen={}
+  for (var i=0;i<rows.length;i++) {
+    var bin=rows[i].bin
+    if (!seen[bin]) {
+      seen[bin]=1
+      if (binRes[bin] && binRes[bin].data) {
+        var s=binRes[bin].cached?'c':'o'
+        for (var k=0;k<rows.length;k++) {
+          if (rows[k].bin===bin) updateRow(k,binRes[bin].data,s,null)
+        }
+      } else {
+        delete binRes[bin]
+        bins.push(bin)
+      }
+    }
+  }
+  updateStats()
+
+  if (bins.length) {
+    showProg(true); setProg(0)
+    for (var j=0;j<bins.length;j++) {
+      await lookupBin(bins[j])
+      updateStats()
+      setProg(Math.round(((j+1)/bins.length)*100))
+      if (j<bins.length-1) await sleep(300)
+    }
+    showProg(false)
+  }
+  busy=false; document.getElementById('go').disabled=false
+}
+
+async function retryBin(bin) {
+  delete binRes[bin]
+  await lookupBin(bin)
+  updateStats()
+}
+
+function clearAll() {
+  rows=[]; binRes={}
+  document.getElementById('inp').value=''
+  document.getElementById('tb').innerHTML=''
+  document.getElementById('tw').style.display='none'
+  document.getElementById('mt').style.display=''
+  document.getElementById('st').innerHTML=''
+  showProg(false)
+}
+
+document.getElementById('go').addEventListener('click',startCheck)
+document.getElementById('clr').addEventListener('click',clearAll)
+document.getElementById('inp').addEventListener('keydown',function(e){
+  if ((e.ctrlKey||e.metaKey) && e.key==='Enter') startCheck()
 })
 </script>
 </body>
