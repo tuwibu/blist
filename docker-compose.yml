@@ -1,0 +1,21 @@
+# Copy this file + a .env (with PROXY_URL) to any host, then: docker compose up -d
+# It PULLS the prebuilt public image from GHCR and runs it — it never builds.
+# docker compose auto-loads PROXY_URL from a .env file in this directory.
+
+services:
+  binlist-proxy:
+    image: ghcr.io/tuwibu/blist:latest
+    container_name: binlist-proxy
+    restart: unless-stopped
+    pull_policy: always
+    ports:
+      - "8787:8787"
+    environment:
+      PORT: "8787"
+      PROXY_URL: ${PROXY_URL:?set PROXY_URL in a .env file next to this compose}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8787/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
