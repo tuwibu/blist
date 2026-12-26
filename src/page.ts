@@ -178,10 +178,10 @@ exp=parts[1].trim();cvv=parts[2].trim()
 var p1=parts[1].trim(),p2=parts[2].trim(),p3=parts[3].trim()
 if(/^\d{1,2}$/.test(p1)&&/^\d{2,4}$/.test(p2)&&/^\d{3,4}$/.test(p3)){
 exp=p1+'/'+p2;cvv=p3
-info=parts.slice(4).map(function(x){return x.trim()}).join(' ')
+info=parts.slice(4).map(function(x){return x.trim()}).join('|')
 }else{
 exp=p1;cvv=p2
-info=parts.slice(3).map(function(x){return x.trim()}).join(' ')
+info=parts.slice(3).map(function(x){return x.trim()}).join('|')
 }
 }
 return{card:card,bin:bin,exp:exp,cvv:cvv,info:info}
