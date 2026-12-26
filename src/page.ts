@@ -34,6 +34,9 @@ textarea::placeholder{color:#30363d}
 .ba{color:#d2a8ff;background:rgba(210,168,255,.08);border:1px solid rgba(210,168,255,.15)}
 .ba:hover{background:rgba(210,168,255,.12)}
 .ba:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.sel{padding:7px 10px;font-size:13px;font-weight:600;color:#c9d1d9;background:#161b22;border:1px solid #21262d;border-radius:8px;outline:none;font-family:inherit;cursor:pointer}
+.sel:hover{border-color:#30363d}
+.sel:focus{border-color:#58a6ff}
 .st{font-size:12px;color:#6e7681;margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
 .si{padding:2px 8px;border-radius:4px;font-weight:500}
 .so{background:rgba(63,185,80,.1);color:#3fb950}
@@ -103,6 +106,13 @@ tbody tr:hover{background:rgba(88,166,255,.02)}
 <button class="btn bp" id="go">Check</button>
 <button class="btn bs" id="clr">Clear</button>
 <button class="btn ba" id="exp" disabled>Export</button>
+<select class="sel" id="cc" title="Concurrent lookups">
+<option value="1">x1</option>
+<option value="3">x3</option>
+<option value="5" selected>x5</option>
+<option value="10">x10</option>
+<option value="20">x20</option>
+</select>
 <div class="st" id="st"></div>
 </div>
 </div>
@@ -187,9 +197,9 @@ info=parts.slice(3).map(function(x){return x.trim()}).join('|')
 return{card:card,bin:bin,exp:exp,cvv:cvv,info:info}
 }
 
-function bdg(s,err,bin){
+function bdg(s,err,bin,note){
 if(s==='w')return '<span class="bg bw">Waiting</span>'
-if(s==='l')return '<span class="bg bl"><span class="sp"></span> Loading</span>'
+if(s==='l')return '<span class="bg bl"><span class="sp"></span> '+(note||'Loading')+'</span>'
 if(s==='o')return '<span class="bg bo">OK</span>'
 if(s==='c')return '<span class="bg bc">Cached</span>'
 if(s==='e')return '<span class="bg bf">'+esc(err||'Error')+'</span><button class="rb" onclick="retryBin(\''+bin+'\')">Retry</button>'
@@ -215,7 +225,7 @@ document.getElementById('tw').style.display=h?'block':'none'
 document.getElementById('mt').style.display=h?'none':''
 }
 
-function updateRow(idx,data,st,err){
+function updateRow(idx,data,st,err,note){
 var tr=document.getElementById('r'+idx)
 if(!tr)return
 tr.className=st==='e'?'re':st==='l'?'rl':st==='w'?'rw':'ro'
@@ -228,8 +238,12 @@ td[7].textContent=data.brand||'-'
 td[8].textContent=bk.name||'-'
 td[9].textContent=co.name?(co.emoji?co.emoji+' ':'')+co.name:'-'
 }
-td[10].innerHTML=bdg(st,err,rows[idx].bin)
+td[10].innerHTML=bdg(st,err,rows[idx].bin,note)
 }
+
+function forBin(bin,fn){for(var i=0;i<rows.length;i++)if(rows[i].bin===bin)fn(i)}
+function setBinLoading(bin,note){forBin(bin,function(i){updateRow(i,null,'l',null,note)})}
+function setBinResult(bin,data,st,err){forBin(bin,function(i){updateRow(i,data,st,err)})}
 
 function updateStats(){
 var ok=0,fail=0,cached=0
@@ -250,32 +264,53 @@ document.getElementById('exp').disabled=!rows.length
 function showProg(on){document.getElementById('pg').classList.toggle('on',on)}
 function setProg(pct){document.getElementById('pf').style.width=pct+'%'}
 
+var MAX_TRIES=5
+
 async function lookupBin(bin){
-for(var i=0;i<rows.length;i++){
-if(rows[i].bin===bin)updateRow(i,null,'l',null)
-}
+setBinLoading(bin,'Loading')
+var lastErr='Error'
+for(var t=1;t<=MAX_TRIES;t++){
 try{
 var res=await fetch('/api/'+bin)
 var body=await res.json()
 var fc=res.headers.get('X-Cache')==='HIT'
-if(!res.ok){
-binRes[bin]={error:body.error||'Error '+res.status}
-for(var i=0;i<rows.length;i++){
-if(rows[i].bin===bin)updateRow(i,null,'e',binRes[bin].error)
-}
+if(res.ok){
+binRes[bin]={data:body,cached:fc}
+setBinResult(bin,body,fc?'c':'o',null)
 return
 }
-binRes[bin]={data:body,cached:fc}
-var s=fc?'c':'o'
-for(var i=0;i<rows.length;i++){
-if(rows[i].bin===bin)updateRow(i,body,s,null)
+if(res.status===400||res.status===404){
+binRes[bin]={error:body.error||'Error '+res.status}
+setBinResult(bin,null,'e',binRes[bin].error)
+return
 }
+lastErr=body.error||'Error '+res.status
 }catch(e){
-binRes[bin]={error:'Network error'}
-for(var i=0;i<rows.length;i++){
-if(rows[i].bin===bin)updateRow(i,null,'e','Network error')
+lastErr='Network error'
+}
+if(t<MAX_TRIES){
+setBinLoading(bin,'Try '+(t+1)+'/'+MAX_TRIES)
+await sleep(400*t)
 }
 }
+binRes[bin]={error:lastErr}
+setBinResult(bin,null,'e',lastErr)
+}
+
+async function runPool(bins,cc){
+var idx=0,done=0,total=bins.length
+async function worker(){
+while(idx<total){
+var my=idx++
+await lookupBin(bins[my])
+done++
+updateStats()
+setProg(Math.round((done/total)*100))
+}
+}
+var ws=[],n=Math.min(cc,total)
+for(var w=0;w<n;w++)ws.push(worker())
+await Promise.all(ws)
 }
 
 async function startCheck(){
@@ -306,9 +341,7 @@ if(!seen[bin]){
 seen[bin]=1
 if(binRes[bin]&&binRes[bin].data){
 var s=binRes[bin].cached?'c':'o'
-for(var k=0;k<rows.length;k++){
-if(rows[k].bin===bin)updateRow(k,binRes[bin].data,s,null)
-}
+setBinResult(bin,binRes[bin].data,s,null)
 }else{
 delete binRes[bin]
 bins.push(bin)
@@ -319,12 +352,8 @@ updateStats()
 
 if(bins.length){
 showProg(true);setProg(0)
-for(var j=0;j<bins.length;j++){
-await lookupBin(bins[j])
-updateStats()
-setProg(Math.round(((j+1)/bins.length)*100))
-if(j<bins.length-1)await sleep(300)
-}
+var cc=parseInt(document.getElementById('cc').value,10)||5
+await runPool(bins,cc)
 showProg(false)
 }
 busy=false;document.getElementById('go').disabled=false
