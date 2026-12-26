@@ -108,10 +108,11 @@ tbody tr:hover{background:rgba(88,166,255,.02)}
 <button class="btn ba" id="exp" disabled>Export</button>
 <select class="sel" id="cc" title="Concurrent lookups">
 <option value="1">x1</option>
-<option value="3">x3</option>
-<option value="5" selected>x5</option>
-<option value="10">x10</option>
+<option value="5">x5</option>
+<option value="10" selected>x10</option>
 <option value="20">x20</option>
+<option value="50">x50</option>
+<option value="100">x100</option>
 </select>
 <div class="st" id="st"></div>
 </div>
